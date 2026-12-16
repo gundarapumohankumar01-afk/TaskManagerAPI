@@ -1,5 +1,5 @@
-from typing import List
-from fastapi import FastAPI, Depends, HTTPException, status
+from typing import List, Optional, Literal
+from fastapi import FastAPI, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from . import models, schemas, crud
@@ -43,8 +43,13 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
 
 
 @app.get("/tasks", response_model=List[schemas.TaskResponse])
-def list_tasks(db: Session = Depends(get_db)):
-    return crud.get_tasks(db)
+def list_tasks(
+    task_status: Optional[Literal["pending", "in_progress", "done"]] = Query(None, alias="status"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    return crud.get_tasks(db, status=task_status, skip=skip, limit=limit)
 
 
 @app.get("/tasks/{task_id}", response_model=schemas.TaskResponse)

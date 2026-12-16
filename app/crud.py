@@ -1,3 +1,4 @@
+from typing import Optional
 from sqlalchemy.orm import Session
 from . import models, schemas
 
@@ -10,8 +11,11 @@ def create_task(db: Session, task: schemas.TaskCreate):
     return db_task
 
 
-def get_tasks(db: Session):
-    return db.query(models.Task).all()
+def get_tasks(db: Session, status: Optional[str] = None, skip: int = 0, limit: int = 10):
+    query = db.query(models.Task)
+    if status:
+        query = query.filter(models.Task.status == status)
+    return query.order_by(models.Task.id).offset(skip).limit(limit).all()
 
 
 def get_task(db: Session, task_id: int):
